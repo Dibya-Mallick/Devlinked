@@ -1,0 +1,51 @@
+.taskhistory{
+  font-family: Arial, Helvetica, sans-serif;
+  text-align: center;
+  margin-top: 100px;
+}
+h1{
+  font-size: 4em;
+}
+button{
+  font-size: 1.5em;
+  font-weight: 500;
+  padding: 10px 20px;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.5 ease;
+}
+.addtaskbtn{
+  background-color: rgb(101, 188, 101);
+}
+.addtaskbtn:hover{
+  background-color: rgb(63, 159, 63);
+}
+.deletetaskbtn{
+  background-color: rgb(191, 60, 60);
+}
+.deletetaskbtn:hover{
+  background-color: rgb(157, 37, 37);
+}
+input[type="text"]{
+  font-size: 1.5em;
+  padding: 10px;
+  border: 2px solid hsla(0, 0%, 80%, 0.5);
+  border-radius: 5px;
+}
+ol{
+  padding: 0;
+}
+li{
+  font-size: 2em;
+  font-weight: bold;
+  padding: 15px;
+  margin-bottom: 10px;
+  border: 3px solid hsla(0, 0%, 80%, 0.5);
+  display: flex;
+  align-items: center;
+}
+.text{
+  flex: 1;
+}
