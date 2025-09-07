@@ -20,6 +20,11 @@ const userSchema= new mongoose.Schema(
             type: String,
             default: "",
         },
+        role: {
+            type: String,
+            enum: ["recruiter", "freelancer"],
+            required: true,
+        },
     },
     {timestamps: true}
 );

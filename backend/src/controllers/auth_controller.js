@@ -3,6 +3,85 @@ import bcrypt from "bcryptjs";
 import { generateToken } from "../lib/utils.js";
 import cloudinary from "../lib/cloudinary.js";
 
+export const signup = async (req,res) => {
+  const { fullName, email, password, role } = req.body;
+  try{
+      if (!fullName || !email || !password || !role){
+          return res.status(400).json({message: "All fields are required"});
+      }
+      if (password.length<6){
+          return res.status(400).json({message: "Password must be atleast 6 characters"});
+      }
+      const existingUser = await User.findOne({email});
+      if (existingUser){
+          return res.status(400).json({message: "Email already exists"});
+      }
+      const salt = await bcrypt.genSalt(10);
+      const hashedpass = await bcrypt.hash(password, salt);
+
+      const newUser = new User({
+        fullName,
+        email,
+        password: hashedpass,
+        role
+      });
+      if (newUser){
+          generateToken(newUser._id,res)
+          await newUser.save();
+          res.status(201).json({
+              _id:newUser._id,
+              fullName: newUser.fullName,
+              email: newUser.email,
+              profilePic: newUser.profilePic,
+              role: newUser.role,
+          });
+      }
+      else{
+          return res.status(400).json({message: "Invalid user data"});
+      }
+  } catch (error){
+      console.log("Error in signup function",error.message);
+      res.status(500).json({message: "Internal Server Error"});
+  }
+}
+
+export const login= async (req,res) => {
+  const {email,password}= req.body;
+  try{
+      const user = await User.findOne({email});
+      if (!user){
+         return res.status(400).json({message: "Invalid Credentials"}); 
+      }
+      const isPassCorr = await bcrypt.compare(password,user.password);
+      if (!isPassCorr){
+         return res.status(400).json({message: "Invalid Credentials"}); 
+      }
+
+      generateToken(user._id,res)
+
+      res.status(200).json({
+          _id:user._id,
+          fullName: user.fullName,
+          email: user.email,
+          profilePic: user.profilePic,
+          role: user.role,
+      });
+  } catch (error){
+      console.log("Error in login function", error.message);
+      res.status(500).json({message: "Internal Server Error"});
+  }
+}
+
+export const logout= async (req,res) => {
+  try{
+    res.cookie("jwt","",{maxAge:0})
+    res.status(200).json({message: "Logged Out successfully"});
+  } catch (error){
+    console.log("Error in logout function", error.message);
+    res.status(500).json({message: "Internal Server Error"});
+  }
+}
+
 export const updateProfile =async (req,res) => { 
     try {
         const {profilePic}= req.body;
@@ -11,8 +90,12 @@ export const updateProfile =async (req,res) => {
         if (!profilePic){
         return res.status(400).json({ message: "Profile picture required!"});        
         }
-        const uploadResponse= cloudinary.uploader.upload(profilePic);  
-        const updateUser= User.findIdAndUpdate(userId,{profilePic:uploadResponse.secure_url},{new:true});
+        const uploadResponse = await cloudinary.uploader.upload(profilePic);  
+        const updateUser = await User.findByIdAndUpdate(
+            userId,
+            {profilePic:uploadResponse.secure_url},
+            {new:true}
+        ).select("-password");
         res.status(200).json(updateUser);
     } catch (error) {
         console.log("Error in update profile", error);
